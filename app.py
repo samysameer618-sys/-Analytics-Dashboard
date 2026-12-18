@@ -41,7 +41,7 @@ st.subheader("📊 Market Segment Share")
 market_counts = filtered_df['market_segment'].value_counts()
 online_ta_count = market_counts.get('Online TA', 0)
 other_count = market_counts.sum() - online_ta_count
-simplified_counts = pd.Series({'Online TA': other_count, 'Other': online_ta_count})
+simplified_counts = pd.Series({'Online TA': online_ta_count, 'Other': other_count})
 fig2, ax2 = plt.subplots()
 ax2.pie(
     simplified_counts,
