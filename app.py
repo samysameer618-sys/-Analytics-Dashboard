@@ -19,15 +19,15 @@ st.markdown(
     """
     <style>
         .block-container {
-            max-width: 1500px;
-            padding-top: 2.1rem;
+            max-width: 100%;
+            padding-top: 1.25rem;
             padding-bottom: 3rem;
-            padding-left: 2.5rem;
-            padding-right: 2.5rem;
+            padding-left: clamp(1rem, 2vw, 2rem);
+            padding-right: clamp(1rem, 2vw, 2rem);
         }
         [data-testid="stSidebar"] {
-            min-width: 270px;
-            max-width: 300px;
+            min-width: 250px;
+            max-width: 280px;
         }
         [data-testid="stMetric"] {
             background: var(--secondary-background-color);
@@ -98,10 +98,8 @@ metric_cols[3].metric(
     f"{filtered_df['total_of_special_requests'].max():,}",
 )
 
-# First row: two charts with balanced widths.
-left_chart, right_chart = st.columns([1.35, 1], gap="large")
-
-with left_chart:
+# Full-width chart keeps labels and plotted content easy to see.
+with st.container():
     st.subheader("💰 Average ADR per Country")
     avg_adr = (
         filtered_df.groupby("country")["adr"]
@@ -119,7 +117,8 @@ with left_chart:
     st.pyplot(fig1, use_container_width=True)
     plt.close(fig1)
 
-with right_chart:
+share_col, _ = st.columns([1.15, 0.85], gap="large")
+with share_col:
     st.subheader("📊 Market Segment Share")
     market_counts = filtered_df["market_segment"].value_counts()
     online_ta_count = market_counts.get("Online TA", 0)
@@ -143,10 +142,8 @@ with right_chart:
 
 st.divider()
 
-# Second row: trend and geographic overview.
-left_chart, right_chart = st.columns([1.15, 1], gap="large")
-
-with left_chart:
+# Full-width trend chart avoids cramped month labels.
+with st.container():
     st.subheader("📈 Monthly Booking Trend")
     month_order = [
         "January", "February", "March", "April", "May", "June",
@@ -182,7 +179,9 @@ with left_chart:
     st.pyplot(fig3, use_container_width=True)
     plt.close(fig3)
 
-with right_chart:
+st.divider()
+
+with st.container():
     st.subheader("🌍 ADR Bubble Map by Country")
     if "country" in df.columns:
         adr_by_country = (
@@ -199,11 +198,12 @@ with right_chart:
             projection="natural earth",
             title="Average ADR per Country",
             color_continuous_scale="Plasma",
-            height=480,
+            height=520,
         )
         fig_map.update_traces(marker_line_width=0)
         fig_map.update_layout(
-            margin=dict(l=8, r=8, t=48, b=8),
+            autosize=True,
+            margin=dict(l=12, r=12, t=48, b=12),
             title_x=0.5,
             coloraxis_colorbar=dict(title="ADR ($)"),
         )
@@ -222,9 +222,9 @@ selected_corr_cols = st.sidebar.multiselect(
 
 if selected_corr_cols:
     corr_matrix = numeric_df[selected_corr_cols].corr()
-    heatmap_width = max(8, min(16, len(selected_corr_cols) * 0.8))
+    heatmap_width = max(6, min(11, len(selected_corr_cols) * 0.62))
     fig_corr, ax_corr = plt.subplots(
-        figsize=(heatmap_width, max(5, len(selected_corr_cols) * 0.55)),
+        figsize=(heatmap_width, heatmap_width * 0.78),
         constrained_layout=True,
     )
     sns.heatmap(
@@ -233,13 +233,13 @@ if selected_corr_cols:
         fmt=".2f",
         cmap="coolwarm",
         ax=ax_corr,
-        annot_kws={"size": 8},
+        annot_kws={"size": 7},
         linewidths=0.4,
         linecolor="white",
         cbar_kws={"shrink": 0.8},
     )
-    ax_corr.tick_params(axis="x", labelrotation=35, labelsize=8)
-    ax_corr.tick_params(axis="y", labelrotation=0, labelsize=8)
+    ax_corr.tick_params(axis="x", labelrotation=45, labelsize=7)
+    ax_corr.tick_params(axis="y", labelrotation=0, labelsize=7)
     st.pyplot(fig_corr, use_container_width=True)
     plt.close(fig_corr)
 else:
