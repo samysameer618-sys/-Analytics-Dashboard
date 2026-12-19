@@ -107,14 +107,14 @@ with st.container():
         .sort_values(ascending=False)
         .head(10)
     )
-    fig1, ax1 = plt.subplots(figsize=(8, 4.8), constrained_layout=True)
+    fig1, ax1 = plt.subplots(figsize=(6.8, 4.1), constrained_layout=True)
     avg_adr.plot(kind="bar", ax=ax1, color="skyblue", width=0.72)
     ax1.set_ylabel("Average ADR ($)")
     ax1.tick_params(axis="x", labelrotation=38, labelsize=9)
     ax1.tick_params(axis="y", labelsize=9)
     ax1.grid(axis="y", alpha=0.2)
     ax1.set_axisbelow(True)
-    st.pyplot(fig1, use_container_width=True)
+    st.pyplot(fig1, use_container_width=False)
     plt.close(fig1)
 
 share_col, _ = st.columns([1.15, 0.85], gap="large")
@@ -126,7 +126,7 @@ with share_col:
     simplified_counts = pd.Series(
         {"Online TA": online_ta_count, "Other": other_count}
     )
-    fig2, ax2 = plt.subplots(figsize=(6, 4.8), constrained_layout=True)
+    fig2, ax2 = plt.subplots(figsize=(4.5, 3.9), constrained_layout=True)
     ax2.pie(
         simplified_counts,
         labels=simplified_counts.index,
@@ -137,7 +137,7 @@ with share_col:
         wedgeprops={"width": 0.62, "edgecolor": "white", "linewidth": 2},
     )
     ax2.axis("equal")
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, use_container_width=False)
     plt.close(fig2)
 
 st.divider()
@@ -222,9 +222,9 @@ selected_corr_cols = st.sidebar.multiselect(
 
 if selected_corr_cols:
     corr_matrix = numeric_df[selected_corr_cols].corr()
-    heatmap_width = max(6, min(11, len(selected_corr_cols) * 0.62))
+    heatmap_width = max(5, min(8, len(selected_corr_cols) * 0.48))
     fig_corr, ax_corr = plt.subplots(
-        figsize=(heatmap_width, heatmap_width * 0.78),
+        figsize=(heatmap_width, heatmap_width * 0.76),
         constrained_layout=True,
     )
     sns.heatmap(
@@ -233,14 +233,14 @@ if selected_corr_cols:
         fmt=".2f",
         cmap="coolwarm",
         ax=ax_corr,
-        annot_kws={"size": 7},
+        annot_kws={"size": 6.5},
         linewidths=0.4,
         linecolor="white",
         cbar_kws={"shrink": 0.8},
     )
-    ax_corr.tick_params(axis="x", labelrotation=45, labelsize=7)
-    ax_corr.tick_params(axis="y", labelrotation=0, labelsize=7)
-    st.pyplot(fig_corr, use_container_width=True)
+    ax_corr.tick_params(axis="x", labelrotation=35, labelsize=6.5)
+    ax_corr.tick_params(axis="y", labelrotation=0, labelsize=6.5)
+    st.pyplot(fig_corr, use_container_width=False)
     plt.close(fig_corr)
 else:
     st.info("Please select at least one column to display the correlation heatmap.")
